@@ -486,11 +486,53 @@ ELEMENT_PROFILE = {
         "mantra": "ॐ ऐं सरस्वत्यै नमः",
         "roman": "Om Aim Saraswatyai Namah",
     },
-    "Water": {
+            "Water": {
         "strength": "empathy, intuition, emotional awareness and relationship sensitivity",
         "growth": "clear boundaries, emotional steadiness and expressing needs directly",
         "watch": "absorbing other people's stress or delaying decisions because of emotion",
         "yantra": "Chandra Yantra",
+        "mantra": "ॐ सोम सोमाय नमः",
+        "roman": "Om Som Somaya Namah",
+    },
+}
+
+NUMBER_MEANINGS = {
+    1: "initiative, independence and leadership",
+    2: "cooperation, sensitivity and balance",
+    3: "creativity, expression and sociability",
+    4: "structure, reliability and steady effort",
+    5: "adaptability, freedom and exploration",
+    6: "care, responsibility and harmony",
+    7: "analysis, reflection and spiritual inquiry",
+    8: "ambition, organization and material mastery",
+    9: "compassion, completion and broad perspective",
+    11: "intuition and inspiration (Master Number)",
+    22: "large-scale building and practical vision (Master Number)",
+    33: "service, compassion and teaching (Master Number)",
+}
+
+NUMBER_PROFILE = {
+    1: ("initiative and leadership", "patience and listening", "acting alone or too quickly", "Surya Yantra", "ॐ घृणिः सूर्याय नमः", "Om Ghrini Suryaya Namah"),
+    2: ("cooperation and sensitivity", "confidence and clear boundaries", "indecision or taking things too personally", "Chandra Yantra", "ॐ सोम सोमाय नमः", "Om Som Somaya Namah"),
+    3: ("creativity and expression", "focus and finishing what is started", "scattered effort or overpromising", "Guru Yantra", "ॐ बृं बृहस्पतये नमः", "Om Brim Brihaspataye Namah"),
+    4: ("structure and reliability", "flexibility and openness to change", "rigidity or resisting new approaches", "Shri Ganesh Yantra", "ॐ गं गणपतये नमः", "Om Gam Ganapataye Namah"),
+    5: ("adaptability and curiosity", "consistency and routine", "restlessness or frequent changes of direction", "Budh Yantra", "ॐ बुं बुधाय नमः", "Om Bum Budhaya Namah"),
+    6: ("care, responsibility and harmony", "self-care and balanced boundaries", "taking on too much responsibility", "Shukra Yantra", "ॐ शुं शुक्राय नमः", "Om Shum Shukraya Namah"),
+    7: ("analysis, reflection and inquiry", "sharing ideas and staying connected", "overthinking or withdrawing", "Ketu Yantra", "ॐ कें केतवे नमः", "Om Kem Ketave Namah"),
+    8: ("organization, ambition and management", "patience and balanced priorities", "excessive pressure, control or work focus", "Shani Yantra", "ॐ शं शनैश्चराय नमः", "Om Sham Shanaishcharaya Namah"),
+    9: ("compassion and broad perspective", "personal boundaries and practical planning", "giving too much or leaving tasks unfinished", "Mangal Yantra", "ॐ अं अंगारकाय नमः", "Om Ang Angarakaya Namah"),
+    11: ("intuition and inspiration", "grounding inspiration in daily routines", "sensitivity or mental overload", "Saraswati Yantra", "ॐ ऐं सरस्वत्यै नमः", "Om Aim Saraswatyai Namah"),
+    22: ("large-scale vision and practical building", "delegation and manageable steps", "taking on too much at once", "Shri Ganesh Yantra", "ॐ गं गणपतये नमः", "Om Gam Ganapataye Namah"),
+    33: ("service, compassion and teaching", "self-care and realistic limits", "neglecting personal needs while helping others", "Guru Yantra", "ॐ बृं बृहस्पतये नमः", "Om Brim Brihaspataye Namah"),
+}
+
+PALM_GROWTH_NOTES = {
+    "heart": "emotional expression and relationship communication",
+    "head": "decision-making, concentration and thought organization",
+    "life": "energy management and sustainable routines (not lifespan)",
+    "fate": "career direction, planning and adapting to circumstances",
+}
+
 def norm360(x: float) -> float:
     return x % 360.0
 

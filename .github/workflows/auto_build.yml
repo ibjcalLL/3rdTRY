@@ -1,4 +1,4 @@
-name: AstroTrinity Ultra v9.1.1 - Android APK Build
+name: AstroTrinity Ultra v9.1.2 - Android APK Build
 
 on:
   workflow_dispatch:
@@ -92,7 +92,7 @@ jobs:
           package.domain = org.astrotrinity
           source.dir = .
           source.include_exts = py,json,png,jpg,jpeg,kv,txt
-          version = 9.1.1
+          version = 9.1.2
           requirements = python3,kivy==2.3.1
           orientation = portrait
           fullscreen = 0
@@ -126,7 +126,7 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-v9.1.1-${{ hashFiles('.github/workflows/auto_build.yml') }}
+          key: gradle-${{ runner.os }}-v9.1.2-${{ hashFiles('.github/workflows/auto_build.yml') }}
 
       - name: Build Android APK (with transient network retry)
         shell: bash
@@ -155,17 +155,17 @@ jobs:
             exit 1
           fi
           mkdir -p release
-          cp "$APK_PATH" release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
-          unzip -t release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
-          sha256sum release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk | tee release/SHA256SUMS.txt
+          cp "$APK_PATH" release/AstroTrinity-Ultra-v9.1.2-Android12-17.apk
+          unzip -t release/AstroTrinity-Ultra-v9.1.2-Android12-17.apk
+          sha256sum release/AstroTrinity-Ultra-v9.1.2-Android12-17.apk | tee release/SHA256SUMS.txt
           ls -lh release/
 
       - name: Upload installable Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: AstroTrinity-Ultra-v9.1.1-APK
+          name: AstroTrinity-Ultra-v9.1.2-APK
           path: |
-            release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
+            release/AstroTrinity-Ultra-v9.1.2-Android12-17.apk
             release/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 30
@@ -174,7 +174,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: AstroTrinity-Ultra-v9.1.1-Build-Logs
+          name: AstroTrinity-Ultra-v9.1.2-Build-Logs
           path: |
             .buildozer/android/platform/build-*/build.log
           if-no-files-found: ignore

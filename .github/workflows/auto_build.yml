@@ -1,0 +1,181 @@
+name: AstroTrinity Ultra v9.1.1 - Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+    paths:
+      - "app.py"
+      - ".github/workflows/auto_build.yml"
+  pull_request:
+    branches: [main, master]
+    paths:
+      - "app.py"
+      - ".github/workflows/auto_build.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astrotrinity-v9-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android:
+    name: Security Scan & Android 12-17 APK Build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      BUILDOZER_WARN_ON_ROOT: "0"
+      P4A_RELEASE: "0"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+      GRADLE_OPTS: "-Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ccache git zip unzip wget curl \
+            cmake autoconf automake libtool pkg-config autopoint \
+            zlib1g-dev libffi-dev libssl-dev \
+            libncurses5-dev libncursesw5-dev libtinfo6 libltdl-dev gettext
+          sudo apt-get clean
+
+      - name: Install Python build and security tools
+        run: |
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install "Cython==0.29.36" "buildozer==1.5.0" "bandit==1.8.6"
+          buildozer --version
+
+      - name: Validate syntax and run static security scan
+        run: |
+          test -f app.py
+          python -m py_compile app.py
+          bandit -q -r app.py -ll
+
+      - name: Prepare main.py and buildozer.spec
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+
+          Path("main.py").write_text(
+              "import traceback\n"
+              "try:\n"
+              "    from app import run_host_app\n"
+              "    run_host_app()\n"
+              "except Exception:\n"
+              "    traceback.print_exc()\n"
+              "    raise\n",
+              encoding="utf-8",
+          )
+
+          spec = """[app]
+          title = AstroTrinity Ultra
+          package.name = astrotrinityultra
+          package.domain = org.astrotrinity
+          source.dir = .
+          source.include_exts = py,json,png,jpg,jpeg,kv,txt
+          version = 9.1.1
+          requirements = python3,kivy==2.3.1
+          orientation = portrait
+          fullscreen = 0
+          android.permissions = INTERNET
+          android.api = 34
+          android.minapi = 31
+          android.ndk = 25b
+          android.ndk_api = 31
+          android.archs = arm64-v8a, armeabi-v7a
+          android.accept_sdk_license = True
+          android.allow_backup = False
+          android.private_storage = True
+          android.release_artifact = apk
+          android.debug_artifact = apk
+          p4a.bootstrap = sdl2
+          p4a.branch = v2024.01.21
+
+          [buildozer]
+          log_level = 2
+          warn_on_root = 0
+          """
+          cleaned = "\n".join(line.strip() for line in spec.splitlines()) + "\n"
+          Path("buildozer.spec").write_text(cleaned, encoding="utf-8")
+          PY
+          python -m py_compile main.py
+          cat buildozer.spec
+
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v9.1.1-${{ hashFiles('.github/workflows/auto_build.yml') }}
+
+      - name: Build Android APK (with transient network retry)
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            echo "Android APK build attempt ${attempt}/3"
+            if buildozer -v android debug; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "Build failed; retrying in 60 seconds..."
+              sleep 60
+            fi
+          done
+          echo "Android APK build failed after three attempts."
+          exit 1
+
+      - name: Verify APK archive and generate SHA-256 checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="$(find bin -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK_PATH" ]; then
+            echo "Error: No APK produced in bin/."
+            exit 1
+          fi
+          mkdir -p release
+          cp "$APK_PATH" release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
+          unzip -t release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
+          sha256sum release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk | tee release/SHA256SUMS.txt
+          ls -lh release/
+
+      - name: Upload installable Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AstroTrinity-Ultra-v9.1.1-APK
+          path: |
+            release/AstroTrinity-Ultra-v9.1.1-Android12-17.apk
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload build logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AstroTrinity-Ultra-v9.1.1-Build-Logs
+          path: |
+            .buildozer/android/platform/build-*/build.log
+          if-no-files-found: ignore
+          retention-days: 7

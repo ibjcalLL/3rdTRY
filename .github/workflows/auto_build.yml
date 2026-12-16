@@ -6,6 +6,7 @@ on:
     branches: [main, master]
     paths:
       - "app.py"
+      - "logo.png"
       - ".github/workflows/auto_build.yml"
   pull_request:
     branches: [main, master]
@@ -92,6 +93,7 @@ jobs:
           package.domain = org.astrotrinity
           source.dir = .
           source.include_exts = py,json,png,jpg,jpeg,kv,txt
+          icon.filename = logo.png
           version = 9.1.2
           requirements = python3,kivy==2.3.1
           orientation = portrait

@@ -766,15 +766,18 @@ def format_mantra(devanagari: str, roman: str) -> str:
 
 
 def build_comparative_findings(chart: dict, profile: dict, palm_observations: dict | None = None) -> dict:
+    """Build a concise, practical synthesis from symbolic chart and numerology inputs."""
+    palm_observations = palm_observations or {}
     vedic_counts = element_counts(chart["sidereal"])
     western_counts = element_counts(chart["tropical"])
     vedic_top = max(vedic_counts, key=vedic_counts.get)
     vedic_low = min(vedic_counts, key=vedic_counts.get)
     western_top = max(western_counts, key=western_counts.get)
     western_low = min(western_counts, key=western_counts.get)
+
     life_path = numerology_date(profile["date"])
     number_data = NUMBER_PROFILE.get(life_path, NUMBER_PROFILE[1])
-    name = profile.get("name", "").strip()
+    name = str(profile.get("name", "")).strip()
     try:
         name_numbers = numerology_name(name) if name else None
     except ValueError:
@@ -785,6 +788,66 @@ def build_comparative_findings(chart: dict, profile: dict, palm_observations: di
         f"Numerology Life Path {life_path} highlights {number_data[0]}.",
     ]
     if western_top == vedic_top:
+        strong.append(f"Vedic and Western element balances both emphasize {vedic_top}, suggesting a consistent symbolic theme.")
+    else:
+        strong.append(f"Western chart emphasizes {western_top}; use this as a complementary perspective to the Vedic {vedic_top} emphasis.")
+    if name_numbers:
+        strong.append(
+            "Name numerology (symbolic): Expression "
+            f"{name_numbers['expression']}, Soul {name_numbers['soul']}, "
+            f"Personality {name_numbers['personality']}."
+        )
+
+    weak = [
+        f"Vedic chart's least represented element is {vedic_low} ({vedic_counts[vedic_low]}/7): practice {ELEMENT_PROFILE[vedic_low]['growth']}.",
+        f"Western chart's least represented element is {western_low} ({western_counts[western_low]}/7): develop {ELEMENT_PROFILE[western_low]['growth']}.",
+        f"Life Path {life_path} growth focus: {number_data[1]}.",
+    ]
+    for key, observation in palm_observations.items():
+        if key in PALM_GROWTH_NOTES and observation:
+            weak.append(
+                f"Palmistry reflection for {key} line ({observation}): "
+                f"give attention to {PALM_GROWTH_NOTES[key]}."
+            )
+
+    problems = [
+        f"Potential Vedic-chart watch-point: {ELEMENT_PROFILE[vedic_low]['watch']}.",
+        f"Potential Western-chart watch-point: {ELEMENT_PROFILE[western_low]['watch']}.",
+        f"Numerology watch-point: {number_data[2]}.",
+    ]
+    if vedic_top == western_top:
+        problems.append(
+            f"The repeated {vedic_top} emphasis may become unbalanced if its strengths are used without enough attention to the growth areas above."
+        )
+    if name_numbers:
+        problems.append(
+            "Name numerology is a reflective tradition, not a factual assessment; avoid using it as the sole basis for important decisions."
+        )
+
+    remedies = [
+        f"{ELEMENT_PROFILE[vedic_low]['yantra']}: use as a traditional focus for strengthening {vedic_low} qualities; pair the reflection with practical steps such as {ELEMENT_PROFILE[vedic_low]['growth']}.",
+        f"Mantra: {format_mantra(ELEMENT_PROFILE[vedic_low]['mantra'], ELEMENT_PROFILE[vedic_low]['roman'])}.",
+        f"{number_data[3]}: traditional numerology-associated yantra for Life Path {life_path}; treat it as a meditation aid, not a guaranteed remedy.",
+        f"Mantra: {format_mantra(number_data[4], number_data[5])}.",
+        "Practical remedy: choose one growth action from the report, practise it consistently for a week, and review the result.",
+    ]
+    if western_low != vedic_low:
+        remedies.append(
+            f"Optional complementary reflection: {ELEMENT_PROFILE[western_low]['yantra']} and "
+            f"{format_mantra(ELEMENT_PROFILE[western_low]['mantra'], ELEMENT_PROFILE[western_low]['roman'])}."
+        )
+
+    return {
+        "strong": strong,
+        "weak": weak,
+        "problems": problems,
+        "remedies": remedies,
+        "vedic_counts": vedic_counts,
+        "western_counts": western_counts,
+        "life_path": life_path,
+    }
+
+
 def run_android() -> None:
     from kivy.app import App
     from kivy.metrics import dp

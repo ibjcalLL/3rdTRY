@@ -362,7 +362,7 @@ def run_server() -> None:
         audit("admin_logout")
         return {"status": "logged_out"}
 
-    host = os.getenv("ASTRO_API_HOST", "0.0.0.0")
+    host = os.getenv("ASTRO_API_HOST", "127.0.0.1")
     port = int(os.getenv("PORT", "8000"))
     uvicorn.run(api, host=host, port=port)
 

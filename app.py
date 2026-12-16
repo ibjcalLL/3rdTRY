@@ -860,6 +860,7 @@ def run_android() -> None:
     from kivy.uix.textinput import TextInput
     from kivy.uix.spinner import Spinner
     from kivy.uix.popup import Popup
+    from kivy.uix.image import Image
     from kivy.uix.tabbedpanel import TabbedPanel, TabbedPanelItem
 
     def sp(val: float) -> float:
@@ -906,22 +907,42 @@ def run_android() -> None:
 
             self.root_box = BoxLayout(orientation="vertical", padding=dp(8), spacing=dp(6))
 
-            header = BoxLayout(orientation="vertical", size_hint_y=None, height=dp(54), spacing=dp(2))
+            header = BoxLayout(
+                orientation="horizontal",
+                size_hint_y=None,
+                height=dp(76),
+                spacing=dp(10),
+                padding=[dp(4), dp(4), dp(4), dp(4)]
+            )
+            logo_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo.png")
+            if os.path.isfile(logo_path):
+                logo = Image(
+                    source=logo_path,
+                    size_hint=(None, 1),
+                    width=dp(68),
+                    allow_stretch=True,
+                    keep_ratio=True
+                )
+                header.add_widget(logo)
+            title_box = BoxLayout(orientation="vertical", spacing=dp(2))
             title_lbl = Label(
                 text=APP_NAME.upper(),
-                font_size=sp(19),
+                font_size=sp(18),
                 bold=True,
                 color=get_color_from_hex("#F5CE7A"),
-                halign="center"
+                halign="center",
+                valign="middle"
             )
             sub_lbl = Label(
                 text=APP_SUBTITLE,
                 font_size=sp(10),
                 color=get_color_from_hex("#B5B0D4"),
-                halign="center"
+                halign="center",
+                valign="middle"
             )
-            header.add_widget(title_lbl)
-            header.add_widget(sub_lbl)
+            title_box.add_widget(title_lbl)
+            title_box.add_widget(sub_lbl)
+            header.add_widget(title_box)
             self.root_box.add_widget(header)
 
             tab_width = max(dp(96), Window.width / 3.8)
